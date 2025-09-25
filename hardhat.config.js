@@ -15,6 +15,7 @@ module.exports = {
     sepolia: {
       url: SEPOLIA_URL,
       accounts: [PRIVATE_KEY],
+      chainId: 11155111,
     },
   },
   etherscan: {
