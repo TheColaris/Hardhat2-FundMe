@@ -1,19 +1,18 @@
 const { task } = require("hardhat/config");
 
 task('deploy-fundme').setActions(async (taskArgs, hre) => {
-  // create factor
-  const fundMeFactory = await hre.ethers.getContractFactory("FundMe");
+    const fundMeFactory = await ethers.getContractFactory("FundMe");
   console.log("Deploying FundMe...");
-
-  const fundMe = await fundMeFactory.deploy(10);
+    const fundMe = await fundMeFactory.deploy(100);
   await fundMe.waitForDeployment();
   console.log("FundMe deployed to:", fundMe.target);
 
-  console.log("waiting for 5 confirmations");
-  
-  await fundMe.waitForDeployment(5)
-  await hre.run("verify:verify", {
-    address: fundMe.target,
-    constructorArguments: [10],
-  })
+    // verify contract
+    if (hre.network.config.chainId === 11155111 && process.env.ETHERSCAN_API_KEY) {
+        console.log("waiting for 5 block");
+        await fundMe.deploymentTransaction().wait(5);
+        await verifyFundMe(fundMe.target, [100]);
+    } else {
+        console.log("not sepolia network, not verify");
+    }
 })
